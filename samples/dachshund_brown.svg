@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg role="img" aria-label="Brown dachshund with a red collar, bold outline style" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" fill="none">
+<!-- Coordinates inside #bd-dog use the reference canvas (1081 x 991). The group scales them into 480 x 360. -->
+<g id="bd-dog" transform="translate(44 -20) scale(0.363)" stroke="#111111" stroke-width="13" stroke-linejoin="round" stroke-linecap="round">
+<path id="bd-tail" data-pivot="190,530" data-anim="wag rotate -12..12 500ms" data-anim-idle="sway rotate -12..12 1600ms" fill="#A65D2E"
+ d="M190 560 C130 520 95 440 108 372 C116 335 148 322 168 336 C176 346 168 360 158 372 C154 420 176 480 218 528 Z"/>
+<path id="bd-leg-back-far" data-pivot="340,720" fill="#7F401F"
+ d="M300 720 H380 L374 790 C392 802 420 814 422 848 C416 876 350 884 322 870 C298 856 294 790 300 720Z"/>
+<path id="bd-leg-front-far" data-pivot="815,730" fill="#7F401F"
+ d="M780 730 H850 L846 792 C868 804 892 818 894 846 C888 872 820 880 792 868 C770 854 768 790 780 730Z"/>
+<path id="bd-leg-back-near" data-pivot="205,710" fill="#A65D2E"
+ d="M195 700 H262 L252 790 C266 800 292 812 294 850 C292 884 232 892 200 880 C174 868 176 800 195 700Z"/>
+<path id="bd-leg-front-near" data-pivot="730,745" fill="#A65D2E"
+ d="M690 740 H772 L766 800 C790 812 820 826 822 858 C816 892 740 902 706 890 C682 876 678 800 690 740Z"/>
+<path id="bd-body" data-pivot="500,620" data-anim="breathe scaleY 1..1.02 2400ms" fill="#A65D2E"
+ d="M170 600 C170 520 250 495 330 498 L760 505 C850 510 880 580 860 650 C845 715 790 745 730 748 L330 752 C230 755 170 700 170 600 Z"/>
+<g id="bd-collar" data-pivot="740,520">
+<path fill="#B8471F" d="M640 500 L842 520 L848 575 C778 585 708 568 662 540 Z"/>
+<circle cx="768" cy="598" r="16" fill="#F6C343" stroke-width="10"/>
+</g>
+<path id="bd-head" data-pivot="720,500" data-anim="nod rotate -4..4 1800ms" fill="#A65D2E"
+ d="M525 380 C535 270 640 208 758 200 C848 202 900 252 906 310 C940 316 985 322 1015 336 C1042 350 1038 396 1004 418 C962 446 890 470 826 458 C812 520 776 542 700 524 C610 502 520 450 525 380 Z"/>
+<path id="bd-ear" data-pivot="672,252" data-anim="flap rotate -6..6 900ms" fill="#7F401F"
+ d="M672 250 C596 226 520 292 512 384 C512 452 574 520 640 516 C684 514 698 488 696 456 L688 254 Z"/>
+<g id="bd-eye" data-pivot="772,320" data-anim="blink scaleY 1..0.1 150ms every 4000ms" stroke="none">
+<ellipse cx="772" cy="320" rx="18" ry="26" fill="#111111"/>
+<circle cx="779" cy="309" r="6" fill="#ffffff"/>
+</g>
+<ellipse id="bd-eye-far" cx="868" cy="300" rx="12" ry="17" fill="#111111" stroke="none"/>
+<ellipse id="bd-nose" cx="992" cy="372" rx="38" ry="30" fill="#111111" stroke="none" transform="rotate(-15 992 372)"/>
+<path id="bd-mouth" fill="none" d="M795 430 C832 460 902 464 962 424"/>
+</g>
+</svg>

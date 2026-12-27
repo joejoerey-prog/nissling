@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg role="img" aria-label="Black and white tuxedo cat, bold outline style" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" fill="none">
+<!-- Coordinates inside #bc-cat use the reference canvas (940 x 885). The group scales them into 480 x 360. -->
+<g id="bc-cat" transform="translate(32 -19) scale(0.407)" stroke="#111111" stroke-width="12" stroke-linejoin="round" stroke-linecap="round">
+<path id="bc-tail" data-pivot="770,490" data-anim="sway rotate -8..8 1400ms" fill="#2B2B2B"
+ d="M770 520 C830 500 860 430 850 350 C842 290 800 250 756 262 C732 270 734 304 756 312 C780 322 792 352 780 400 C770 440 740 468 700 474 Z"/>
+<g id="bc-leg-back-far" data-pivot="615,650">
+<path fill="#2B2B2B" d="M585 650 H648 V760 H585Z"/>
+</g>
+<path id="bc-paw-back-far" data-pivot="615,785" fill="#FFFFFF"
+ d="M580 752 C572 780 580 810 612 814 C640 816 654 794 650 752Z"/>
+<g id="bc-leg-front-far" data-pivot="430,650">
+<path fill="#2B2B2B" d="M400 650 H466 V760 H400Z"/>
+</g>
+<path id="bc-paw-front-far" data-pivot="430,785" fill="#FFFFFF"
+ d="M396 752 C388 780 396 810 428 814 C456 816 470 794 466 752Z"/>
+<path id="bc-leg-back-near" data-pivot="720,650" fill="#2B2B2B" d="M690 650 H758 V760 H690Z"/>
+<path id="bc-paw-back-near" data-pivot="722,785" fill="#FFFFFF"
+ d="M686 752 C678 780 686 810 718 814 C746 816 762 794 758 752Z"/>
+<path id="bc-leg-front-near" data-pivot="330,650" fill="#2B2B2B" d="M298 640 H366 V760 H298Z"/>
+<path id="bc-paw-front-near" data-pivot="330,785" fill="#FFFFFF"
+ d="M294 752 C286 780 294 810 326 814 C354 816 370 794 366 752Z"/>
+<path id="bc-body" data-pivot="530,560" data-anim="breathe scaleY 1..1.025 2400ms" fill="#2B2B2B"
+ d="M290 550 C300 470 420 440 520 440 L650 440 C730 440 782 470 780 560 C780 640 760 700 740 702 L330 702 C290 700 280 620 290 550Z"/>
+<g id="bc-ear-left" data-pivot="250,340" data-anim="twitch rotate -8..4 200ms every 5000ms">
+<path fill="#2B2B2B" d="M196 352 C186 290 192 250 214 232 C240 250 282 290 304 330Z"/>
+<path fill="#F6A3B6" stroke="none" d="M214 330 C210 296 212 270 218 258 C236 274 256 298 266 326Z"/>
+</g>
+<g id="bc-ear-right" data-pivot="456,340" data-anim="twitch rotate -4..8 200ms every 7000ms">
+<path fill="#2B2B2B" d="M510 352 C520 290 514 250 492 232 C466 250 424 290 402 330Z"/>
+<path fill="#F6A3B6" stroke="none" d="M492 330 C496 296 494 270 488 258 C470 274 450 298 440 326Z"/>
+</g>
+<g id="bc-head" data-pivot="350,520" data-anim="tilt rotate -3..3 2200ms">
+<path fill="#2B2B2B" d="M180 400 C176 335 232 316 352 316 C472 316 530 335 526 405 C526 485 444 552 345 554 C250 554 186 486 180 400Z"/>
+<path id="bc-muzzle" fill="#FFFFFF" stroke="none"
+ d="M296 456 C296 430 326 422 352 422 C378 422 404 430 404 456 C404 496 378 520 352 520 C326 520 296 496 296 456Z"/>
+<g id="bc-eye-left" data-pivot="277,405" data-anim="blink scaleY 1..0.1 150ms every 4500ms">
+<ellipse cx="277" cy="402" rx="37" ry="28" fill="#C5C94F" stroke-width="8"/>
+<ellipse cx="280" cy="402" rx="13" ry="21" fill="#111111" stroke="none"/>
+<circle cx="287" cy="392" r="5" fill="#FFFFFF" stroke="none"/>
+</g>
+<g id="bc-eye-right" data-pivot="427,405" data-anim="blink scaleY 1..0.1 150ms every 4500ms">
+<ellipse cx="427" cy="402" rx="37" ry="28" fill="#C5C94F" stroke-width="8"/>
+<ellipse cx="427" cy="402" rx="13" ry="21" fill="#111111" stroke="none"/>
+<circle cx="434" cy="392" r="5" fill="#FFFFFF" stroke="none"/>
+</g>
+<path id="bc-nose" fill="#F6A3B6" stroke-width="4" d="M334 436 L368 436 L351 456Z"/>
+<path id="bc-mouth" fill="none" stroke-width="6" d="M322 480 C338 494 350 482 351 460 C352 482 366 494 382 480"/>
+</g>
+<path id="bc-bib" data-pivot="350,552" fill="#FFFFFF" stroke="none"
+ d="M318 552 H398 C394 590 386 612 376 632 C340 614 320 586 318 552Z"/>
+</g>
+</svg>

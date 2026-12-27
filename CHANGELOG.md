@@ -1,0 +1,11 @@
+# Changelog
+
+## 0.9.0 (beta)
+
+First public release.
+
+- A desktop companion for Apple silicon Macs that chats through a local Ollama model.
+- A "Get started" window on first run shows whether Ollama and a model are ready.
+- Tone choice in Settings: Plain, Mild (the default) or Rude.
+- "Check for updates" in Settings opens the releases page.
+- Ad-hoc signed: macOS asks you to use "Open Anyway" the first time.

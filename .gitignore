@@ -1,0 +1,46 @@
+# macOS
+.DS_Store
+
+# Xcode build output
+DerivedData/
+build/
+*.xcresult
+*.dSYM
+*.dSYM.zip
+*.hmap
+*.ipa
+
+# Xcode per-user state (shared schemes stay tracked)
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+*.moved-aside
+
+# Swift Package Manager
+.build/
+.swiftpm/
+
+# Secrets and signing
+.env
+.env.*
+*.p12
+*.cer
+*.mobileprovision
+*.provisionprofile
+
+# Muter (mutation testing) reports and logs
+muter-report.*
+muter_logs/
+
+# Disk images from Scripts/make-dmg.sh
+dist/
+
+# Local review artifacts in samples/ (tracked files stay tracked)
+samples/review-21b/
+samples/review-21c/
+samples/cat.svg
+samples/egg.svg
+
+# graphify output (generated)
+graphify-out/

@@ -1,0 +1,5 @@
+# Fake tokens in the Safari history code and its tests (example.com / example.net data
+# that the code is meant to strip). Format: file:rule:line. Update the line if it moves.
+Vexi/History/SafariHistory.swift:generic-api-key:152
+VexiTests/SafariArchiveTests.swift:generic-api-key:53
+VexiTests/SafariHistoryTests.swift:generic-api-key:145

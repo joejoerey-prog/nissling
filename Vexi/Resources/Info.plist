@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+    <key>CFBundleDevelopmentRegion</key><string>en</string>
+    <key>CFBundleIconFile</key><string>AppIcon</string>
+    <key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>
+    <key>CFBundleIdentifier</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+    <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+    <key>CFBundleName</key><string>Nissling</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>$(MARKETING_VERSION)</string>
+    <key>CFBundleVersion</key><string>$(CURRENT_PROJECT_VERSION)</string>
+    <key>LSMinimumSystemVersion</key><string>$(MACOSX_DEPLOYMENT_TARGET)</string>
+    <key>LSUIElement</key><true/>
+    <key>NSPrincipalClass</key><string>NSApplication</string>
+    <key>NSAppleEventsUsageDescription</key><string>Nissling asks your browser only for the front tab's address, to skip websites you've excluded. Nothing runs in the page, and the address is never saved. When you ask about mail in chat, or ask Nissling to sort your unread mail, it reads your newest inbox messages from Mail: sender, subject, date, read state and, for unread ones, the message text (never attachments). This stays on your Mac, goes only to a local model, and nothing in Mail is changed. When you ask Nissling to summarise while Finder is in front, it asks Finder only for the path of the selected file, to read that file's text for a local model.</string>
+    <key>NSCalendarsFullAccessUsageDescription</key><string>Nissling reads your events' titles, times and calendar names only when you ask about your calendar in chat, and adds an event only after you've said yes to its draft. Nothing is sent off your Mac or remembered.</string>
+    <key>NSMicrophoneUsageDescription</key><string>Nissling listens only after you press Listen, for at most 2 minutes, and turns what you say into text on your Mac. No audio is kept.</string>
+    <key>NSSpeechRecognitionUsageDescription</key><string>Nissling turns what you say into text on your Mac, only after you press Listen. Recognition runs on the device; your voice isn't sent to Apple.</string>
+</dict></plist>
