@@ -8,10 +8,12 @@ final class ChatPanelController: NSObject, NSWindowDelegate {
     static let size = CGSize(width: 320, height: 380)
 
     let session: ChatSession
+    private let preferences: VexiPreferences
     private let panel: ChatPanel
 
-    init(session: ChatSession) {
+    init(session: ChatSession, preferences: VexiPreferences) {
         self.session = session
+        self.preferences = preferences
         panel = ChatPanel(
             contentRect: NSRect(origin: .zero, size: Self.size),
             styleMask: [.borderless, .nonactivatingPanel],
@@ -37,7 +39,9 @@ final class ChatPanelController: NSObject, NSWindowDelegate {
         let screen = NSScreen.screens.first { $0.frame.intersects(companionFrame) } ?? NSScreen.main
         if let visible = screen?.visibleFrame {
             panel.setFrameOrigin(ScreenBounds.chatOrigin(
-                chatSize: Self.size, companionFrame: companionFrame, visible: visible
+                chatSize: Self.size, companionFrame: companionFrame, visible: visible,
+                // Only the egg has a clear side margin; the dog and cat fill their panel.
+                overlap: preferences.characterLook == .egg ? ScreenBounds.chatOverlap : 0
             ))
         }
         panel.makeKeyAndOrderFront(nil)

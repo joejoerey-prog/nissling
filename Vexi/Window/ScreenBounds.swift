@@ -52,9 +52,10 @@ enum ScreenBounds {
 
     // Puts the chat panel to the companion's left, or to its right when there isn't
     // room, then keeps it inside the visible frame.
-    static func chatOrigin(chatSize: CGSize, companionFrame: CGRect, visible: CGRect) -> CGPoint {
-        var x = companionFrame.minX - chatSize.width + chatOverlap
-        if x < visible.minX { x = companionFrame.maxX - chatOverlap }
+    static func chatOrigin(chatSize: CGSize, companionFrame: CGRect, visible: CGRect,
+                           overlap: CGFloat = chatOverlap) -> CGPoint {
+        var x = companionFrame.minX - chatSize.width + overlap
+        if x < visible.minX { x = companionFrame.maxX - overlap }
         return clamp(CGPoint(x: x, y: companionFrame.minY + chatRaise), size: chatSize, to: visible)
     }
 

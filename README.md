@@ -9,11 +9,13 @@ A free, open-source desktop companion for Apple silicon Macs. Nissling is an ani
 - **Not notarised.** Nissling is a free beta with an ad-hoc signature. macOS blocks it on first open. See [Install](#install) for the steps.
 - **Not sandboxed.** It can read the data sources listed below, but only after you turn each one on and give macOS permission.
 - **British.** UK English, and cloud spend in GBP.
-- **The Rude tone swears.** New installs start on Mild (sarcastic, no swearing). You can pick Plain, Mild or Rude in Settings.
+- **The Rude tone swears.** New installs start on Mild, which is sarcastic and tells the model not to swear. A small model can still slip. You can pick Plain, Mild or Rude in Settings.
 - **Tested only on macOS 27.2.1** (Apple silicon). The build allows macOS 14 or later, but no version before 27 is tested. Reports from older versions are welcome.
 - **Spare-time support.** This is a hobby project. See [Support](#support).
 
-<!-- TODO: screenshot or short demo, invented data, clean account -->
+![Three short chats with Nissling on the desktop, first as an egg, then as a dachshund, then as a black and white cat.](Media/nissling-demo.gif)
+
+*The three characters: egg, dachshund and cat. Real answers from a local Ollama model, in the Mild tone.*
 
 ## What it does
 

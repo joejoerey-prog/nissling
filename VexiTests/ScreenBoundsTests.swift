@@ -63,6 +63,15 @@ struct ScreenBoundsTests {
         #expect(origin.x == 210 - ScreenBounds.chatOverlap)
     }
 
+    @Test func testChatWithNoOverlapNeverCoversTheCompanion() {
+        let chat = CGSize(width: 320, height: 380)
+        for x in [0, 600, 1260] {
+            let companion = CGRect(x: x, y: 36, width: 210, height: 210)
+            let origin = ScreenBounds.chatOrigin(chatSize: chat, companionFrame: companion, visible: visible, overlap: 0)
+            #expect(!CGRect(origin: origin, size: chat).intersects(companion))
+        }
+    }
+
     @Test func testChatStaysInsideTheVisibleFrame() {
         let companion = CGRect(x: 1260, y: 700, width: 210, height: 210)
         let chat = CGSize(width: 320, height: 380)

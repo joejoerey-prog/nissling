@@ -86,7 +86,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let bubble = ThoughtBubbleController(preferences: preferences)
         let session = ChatSession(client: client, preferences: preferences, memory: memory, profile: profile, lookup: lookup,
                                   cloud: cloud, cloudClient: cloudClient)
-        let chat = ChatPanelController(session: session)
+        let chat = ChatPanelController(session: session, preferences: preferences)
         // Calendar and mail in chat, off until switched on in Settings. UI tests use made-up
         // ones, so they never read the user's calendar or mail.
         let testing = arguments.contains(VexiPreferences.testPreferencesArgument)
