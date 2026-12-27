@@ -41,10 +41,8 @@ A free, open-source desktop companion for Apple silicon Macs. Nissling is an ani
    ```
 
 3. Open the disk image and drag Nissling to Applications.
-4. Open Nissling. macOS blocks it, because it is not notarised. Click **Done** (do not move it to the Bin).
+4. Open Nissling. macOS blocks it, because it is not notarised. The message is titled **“Nissling” Not Opened** and says: *Apple could not verify “Nissling” is free of malware that may harm your Mac or compromise your privacy.* Click **Done**. If you see a button that moves it to the Bin, do not click it.
 5. Open **System Settings > Privacy & Security**. Scroll down, find the message about Nissling, and click **Open Anyway**. Confirm with your password or Touch ID.
-
-<!-- TODO: replace steps 4 and 5 with the exact macOS wording from the Test account -->
 
 Use only Apple's Open Anyway button. Do not turn off Gatekeeper for the whole Mac.
 
@@ -114,7 +112,7 @@ UI tests (`VexiUITests`) need a real Mac session and use fake services, so they 
 
 ## Support
 
-Nissling is a spare-time project. Report bugs in [Issues](https://github.com/joejoerey-prog/nissling/issues) and ask questions in [Discussions](https://github.com/joejoerey-prog/nissling/discussions). Replies can take days.
+Nissling is a spare-time project. Report bugs and ask questions in [Issues](https://github.com/joejoerey-prog/nissling/issues). Replies can take days.
 
 ## Licence
 
