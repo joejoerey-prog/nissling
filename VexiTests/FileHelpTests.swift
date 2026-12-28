@@ -705,4 +705,45 @@ final class FileHelpTests {
         #expect(outcome.handled)
         #expect(outcome.lines[0].hasPrefix("I'm not sure which date you mean"), Comment(rawValue: outcome.lines.first ?? ""))
     }
+
+    // MARK: Programs and links (never opened from chat or /search)
+
+    @Test func testProgramsAndLinksAreRecognised() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("vexi-prog-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        func file(_ name: String, mode: Int = 0o644) throws -> URL {
+            let url = folder.appendingPathComponent(name)
+            try "x".write(to: url, atomically: true, encoding: .utf8)
+            try FileManager.default.setAttributes([.posixPermissions: mode], ofItemAtPath: url.path)
+            return url
+        }
+        let home = URL(fileURLWithPath: "/Users/fake")
+        let document = try file("notes.pdf", mode: 0o755)
+        #expect(FileRules.program(document, home: home) == nil)
+        #expect(FileRules.program(try file("Invoice March", mode: 0o755), home: home) == "program")
+        #expect(FileRules.program(try file("run.command"), home: home) == "program")
+        let link = folder.appendingPathComponent("Report.pdf")
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: document)
+        #expect(FileRules.program(link, home: home) == "link")
+        #expect(FileRules.program(URL(fileURLWithPath: "/Users/fake/Downloads/Invoice.pdf.app"), home: home) == "app")
+        #expect(FileRules.program(URL(fileURLWithPath: "/Applications/Safari.app"), home: home) == nil)
+    }
+
+    @Test func testShownNameCannotHideTheExtension() {
+        #expect(FakeFileSource.item("/Users/fake/Downloads/Invoice.pdf.app", .app).displayName == "Invoice.pdf.app")
+        #expect(FakeFileSource.item("/Applications/Safari.app", .app).displayName == "Safari")
+        #expect(FakeFileSource.item("/Users/fake/a\u{202E}fdp.command").displayName == "afdp.command")
+    }
+
+    @MainActor
+    @Test func testSearchRevealsAProgramInsteadOfOpeningIt() async {
+        let fake = FakeFileSource()
+        let assistant = makeAssistant(fake)
+        _ = await assistant.openNow(FakeFileSource.item("/Users/fake/Downloads/Invoice.pdf.app", .app))
+        let opened = await fake.opened
+        let revealed = await fake.revealed
+        #expect(opened.isEmpty)
+        #expect(revealed.count == 1)
+    }
 }

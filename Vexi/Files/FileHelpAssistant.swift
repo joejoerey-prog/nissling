@@ -38,6 +38,10 @@ final class FileHelpAssistant {
         guard preferences.isFileHelpEnabled else { return Outcome(lines: [FileHelpLines.droppedSwitchOff]) }
         switch FileQuery.reply(message) {
         case .yes:
+            if FileRules.program(item.url, home: home) != nil {
+                await source.reveal(item.url)
+                return reply(FileHelpLines.shownInstead(item))
+            }
             let opened = await source.open(item.url)
             onDiagnostic?(opened ? "File help: 1 item opened after a yes." : "File help: opening failed.")
             return reply(opened ? FileHelpLines.opened(item) : FileHelpLines.openFailed(item))
@@ -148,6 +152,10 @@ final class FileHelpAssistant {
     // Each returns the status line.
     func openNow(_ item: FoundItem) async -> String {
         guard preferences.isFileHelpEnabled else { return FileHelpLines.off }
+        if FileRules.program(item.url, home: home) != nil {
+            await source.reveal(item.url)
+            return FileHelpLines.shownInstead(item)
+        }
         let opened = await source.open(item.url)
         onDiagnostic?(opened ? "File help: 1 item opened from /search." : "File help: opening failed.")
         return opened ? FileHelpLines.opened(item) : FileHelpLines.openFailed(item)

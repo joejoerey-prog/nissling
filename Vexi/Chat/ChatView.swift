@@ -354,7 +354,10 @@ struct ChatView: View {
             Image(nsImage: NSWorkspace.shared.icon(forFile: item.url.path))
                 .resizable()
                 .frame(width: 16, height: 16)
-            Text(item.displayName).lineLimit(1)
+            Text(item.displayName).lineLimit(1).truncationMode(.middle)
+            if let warning = FileRules.program(item.url, home: FileManager.default.homeDirectoryForCurrentUser) {
+                Text(warning).font(.caption).bold()
+            }
             Text(session.slashFolder(item))
                 .font(.caption)
                 .foregroundStyle(.secondary)

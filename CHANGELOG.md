@@ -6,6 +6,7 @@
 - Ollama models that run in Ollama's cloud are no longer offered as local models.
 - The release app no longer allows other programs to debug it.
 - Nissling now asks you to approve a script before it first runs it, and again if the script changes.
+- Chat and /search show apps, programs and links in Finder instead of opening them. Apps in your Applications folders still open.
 - Questions about your "diary", such as "What is in my diary tomorrow?", now read your calendar.
 - All-day events that last several days now show their first and last day.
 

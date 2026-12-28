@@ -17,7 +17,14 @@ struct FoundItem: Equatable, Sendable {
 
     var name: String { url.lastPathComponent }
     // "Safari", not "Safari.app".
-    var displayName: String { kind == .app ? url.deletingPathExtension().lastPathComponent : name }
+    // "Invoice.pdf.app" keeps ".app", and nothing that reorders or breaks the text is shown.
+    var displayName: String {
+        let short = url.deletingPathExtension()
+        let shown = kind == .app && short.pathExtension.isEmpty ? short.lastPathComponent : name
+        return String(String.UnicodeScalarView(shown.unicodeScalars.filter {
+            !$0.properties.isBidiControl && ![.control, .lineSeparator, .paragraphSeparator].contains($0.properties.generalCategory)
+        }))
+    }
 }
 
 // The disk. The app uses Spotlight, with a folder walk as fallback; tests use the fake.
@@ -385,6 +392,30 @@ enum FileRules {
         }
     }
 
+    // Files macOS runs (or that lead somewhere else) when opened.
+    static let programExtensions: Set<String> = [
+        "command", "terminal", "tool", "sh", "zsh", "bash", "py", "rb", "pl", "scpt", "scptd", "applescript", "jar",
+        "pkg", "mpkg", "workflow", "action", "prefpane", "saver", "qlgenerator", "plugin", "fileloc", "inetloc",
+        "mobileconfig",
+    ]
+
+    // "app", "program" or "link" for something chat and /search show in Finder rather than open;
+    // nil for documents, folders and apps in the Applications folders.
+    static func program(_ url: URL, home: URL) -> String? {
+        let path = url.standardizedFileURL.path
+        let type = url.pathExtension.lowercased()
+        let appFolders = ["/Applications/", "/System/Applications/", "/System/Library/CoreServices/",
+                          home.appending(path: "Applications").path + "/"]
+        if type == "app", appFolders.contains(where: path.hasPrefix) { return nil }
+        let values = try? url.resourceValues(forKeys: [.isSymbolicLinkKey, .isAliasFileKey, .isRegularFileKey])
+        if values?.isSymbolicLink == true || values?.isAliasFile == true { return "link" }
+        if type == "app" { return "app" }
+        if programExtensions.contains(type) { return "program" }
+        // With no extension, macOS hands an executable to Terminal.
+        if type.isEmpty, values?.isRegularFile == true, FileManager.default.isExecutableFile(atPath: path) { return "program" }
+        return nil
+    }
+
     // Spotlight's used days are midnights in UTC, so a local calendar day is matched by its
     // year, month and day, not by instant: from the UTC midnight of the first local day to the
     // UTC midnight after the last one (the interval's end is exclusive).
@@ -567,7 +598,18 @@ enum FileHelpLines {
     }
 
     static func confirm(_ item: FoundItem, home: URL) -> String {
-        "Open \(item.displayName) (\(item.kind.rawValue), in \(folder(of: item, home: home))\(modifiedSuffix(item)))? Say \u{201C}yes\u{201D} to open it, or anything else to leave it."
+        let what = "\(item.displayName) (\(label(item, home: home)), in \(folder(of: item, home: home))\(modifiedSuffix(item)))"
+        return FileRules.program(item.url, home: home) == nil
+            ? "Open \(what)? Say \u{201C}yes\u{201D} to open it, or anything else to leave it."
+            : "I won't open \(what) from here. Say \u{201C}yes\u{201D} to show it in Finder, or anything else to leave it."
+    }
+
+    static func label(_ item: FoundItem, home: URL) -> String {
+        FileRules.program(item.url, home: home) ?? item.kind.rawValue
+    }
+
+    static func shownInstead(_ item: FoundItem) -> String {
+        "I don't open apps, programs or links from here, so I showed \(item.displayName) in Finder."
     }
 
     static func opened(_ item: FoundItem) -> String { "Opened \(item.displayName)." }
@@ -590,7 +632,7 @@ enum FileHelpLines {
     // Up to ten lines, numbered from `from + 1`.
     private static func list(_ items: [FoundItem], home: URL, from: Int = 0, suffix: (FoundItem) -> String = modifiedSuffix) -> String {
         items.dropFirst(from).prefix(from == 0 ? FileRules.maxResults : FileRules.maxKept - from).enumerated()
-            .map { "\($0.offset + from + 1). \($0.element.displayName) (\($0.element.kind.rawValue)) in \(folder(of: $0.element, home: home))\(suffix($0.element))" }
+            .map { "\($0.offset + from + 1). \($0.element.displayName) (\(label($0.element, home: home))) in \(folder(of: $0.element, home: home))\(suffix($0.element))" }
             .joined(separator: "\n")
     }
 
