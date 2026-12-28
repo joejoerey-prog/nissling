@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Diary answers and reminders are no longer sent to a cloud model.
+
 ## 0.9.0 (beta)
 
 First public release.

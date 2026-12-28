@@ -927,6 +927,8 @@ final class ChatSession {
         // Counts only, never apps or titles.
         onDiagnostic?("History question: \(answer.found) stretch\(answer.found == 1 ? "" : "es") found"
             + (answer.fromArchive > 0 ? " (\(answer.fromArchive) from the archive)." : "."))
+        // The diary is private, so neither the question nor the reply goes to the cloud.
+        conversation.excludeLastMessageFromCloud(role: .user)
         await streamReply(userMessage: userMessage, grounding: nil, extraSection: answer.section)
         // Say which day was assumed, after the reply (so learning never sees it). A word search
         // with no day looked at all time, so "today" would be untrue there.
@@ -941,24 +943,29 @@ final class ChatSession {
     private func handleReminder(_ userMessage: String, reminders: Reminders) -> Bool {
         let now = Date()
         let personality = preferences.isPersonalityEnabled
-        switch ReminderParser.parse(userMessage, now: now) {
+        let request = ReminderParser.parse(userMessage, now: now)
+        if case .notReminder = request { return false }
+        // Reminders never go to a cloud model: neither the request nor any answer.
+        conversation.excludeLastMessageFromCloud(role: .user)
+        func reply(_ line: String) { conversation.addAssistantMessage(line, excludedFromCloud: true) }
+        switch request {
         case .notReminder:
             return false
         case .list:
-            conversation.addAssistantMessage(ReminderLines.list(reminders.upcoming, now: now, personality: personality))
+            reply(ReminderLines.list(reminders.upcoming, now: now, personality: personality))
             onDiagnostic?("Reminders: listed \(reminders.upcoming.count).")
         case .unclear(let question):
-            conversation.addAssistantMessage(question)
+            reply(question)
             onDiagnostic?("Reminder: the time was unclear, so I asked.")
         case .refused(let reason):
-            conversation.addAssistantMessage(reason)
+            reply(reason)
             onDiagnostic?("Reminder: refused.")
         case .set(let due, let text):
             guard let reminder = reminders.add(due: due, text: text, now: now) else {
-                conversation.addAssistantMessage(ReminderLines.full)
+                reply(ReminderLines.full)
                 return true
             }
-            conversation.addAssistantMessage(ReminderLines.confirmation(
+            reply(ReminderLines.confirmation(
                 text: reminder.text, when: ReminderParser.describe(reminder.due, now: now), personality: personality))
         }
         return true

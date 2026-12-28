@@ -340,7 +340,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let window = companion.window { bubble.attach(to: window) }
         bubble.onOpen = { [weak companion, weak chat, weak session, weak triage] text, kind in
             guard let companion else { return }
-            if kind == .comment || kind.isReminder { session?.addVexiMessage(text, excludedFromCloud: kind == .comment) }
+            if kind == .comment || kind.isReminder { session?.addVexiMessage(text, excludedFromCloud: true) }
             // The morning mail bubble opens the chat with the ranked list, kept out of the cloud and memory.
             if let triage, let list = triage.lastList, text == triage.lastBubble {
                 session?.addVexiMessage(list, excludedFromCloud: true)
@@ -545,7 +545,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             bubble.show(text, kind: .reminder(reminder.id))
             if chat?.isOpen == true, !announced.contains(reminder.id) {
                 announced.insert(reminder.id)
-                session?.addVexiMessage(text)
+                session?.addVexiMessage(text, excludedFromCloud: true)
             }
         }
         bubble.onReminderDone = { [weak reminders] id in reminders?.done(id) }

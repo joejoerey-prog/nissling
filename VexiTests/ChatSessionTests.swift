@@ -399,6 +399,39 @@ final class ChatSessionTests {
         #expect(rig.recorder.all.isEmpty, "Nothing was sent to the cloud")
     }
 
+    @Test func testDiaryQuestionAndAnswerStayOutOfTheCloud() async throws {
+        preferences.isHistoryEnabled = true
+        let rig = makeRig()
+        rig.session.history = History(preferences: preferences, fileURL: nil)
+        try await ask(rig.session, "what did I do today?")
+        let answer = try #require(rig.session.conversation.messages.last { $0.role == .assistant && $0.content != "" })
+        let allPrivate = rig.session.conversation.messages.allSatisfy(\.excludedFromCloud)
+        #expect(allPrivate, "The diary question and answer are private")
+
+        enableCloud(rig)
+        try await ask(rig.session, "hello there")
+        let sent = rig.recorder.sentText
+        #expect(sent.contains("hello there"))
+        #expect(!sent.contains("what did I do today?"), "The diary question reached the cloud")
+        #expect(!sent.contains(answer.content), "The diary answer reached the cloud")
+    }
+
+    @Test func testRemindersStayOutOfTheCloud() async throws {
+        let rig = makeRig()
+        rig.session.reminders = Reminders(fileURL: nil)
+        try await ask(rig.session, "remind me in 1 hour to call the dentist")
+        try await ask(rig.session, "what are my reminders?")
+        #expect(rig.session.conversation.messages.count == 4)
+        let allPrivate = rig.session.conversation.messages.allSatisfy(\.excludedFromCloud)
+        #expect(allPrivate)
+
+        enableCloud(rig)
+        try await ask(rig.session, "hello there")
+        let sent = rig.recorder.sentText
+        #expect(sent.contains("hello there"))
+        #expect(!sent.contains { $0.contains("dentist") }, "A reminder reached the cloud")
+    }
+
     // MARK: 5. A spending cap refusal sends nothing
 
     @Test func testSpendingCapRefusalSendsNothing() async throws {
