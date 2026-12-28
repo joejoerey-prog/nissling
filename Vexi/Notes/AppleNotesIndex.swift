@@ -2,7 +2,8 @@ import Foundation
 import SQLite3
 
 // Milestone 20d: a full-text index of Apple Notes, in the same style as MemoryIndex.
-// It holds note text unencrypted, in Vexi's Application Support, owner-only. It is a
+// The app keeps it in memory only, so no plain copy of the notes is left on disk for other
+// programs to read; a file is used only by tests. It is a
 // disposable copy: the Notes database stays the source of truth and the index can be
 // rebuilt. Note text and titles are never logged and never put in an error.
 final class AppleNotesIndex {
@@ -60,6 +61,8 @@ final class AppleNotesIndex {
     private static var transient: sqlite3_destructor_type {
         unsafeBitCast(-1, to: sqlite3_destructor_type.self)
     }
+
+    static let inMemory = URL(fileURLWithPath: ":memory:")
 
     init(fileURL: URL = AppleNotesIndex.defaultURL) throws {
         self.fileURL = fileURL
@@ -267,7 +270,9 @@ final class AppleNotesIndex {
     func deleteAll() {
         sqlite3_close(db)
         db = nil
-        for suffix in ["", "-wal", "-shm"] { try? FileManager.default.removeItem(atPath: fileURL.path + suffix) }
+        if fileURL != Self.inMemory {
+            for suffix in ["", "-wal", "-shm"] { try? FileManager.default.removeItem(atPath: fileURL.path + suffix) }
+        }
     }
 
     // MARK: SQLite
@@ -277,17 +282,18 @@ final class AppleNotesIndex {
     private func open() throws {
         guard db == nil else { return }
         let manager = FileManager.default
-        try? manager.createDirectory(at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
-        if !manager.fileExists(atPath: fileURL.path) {
+        let onDisk = fileURL != Self.inMemory
+        if onDisk { try? manager.createDirectory(at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true) }
+        if onDisk, !manager.fileExists(atPath: fileURL.path) {
             manager.createFile(atPath: fileURL.path, contents: nil, attributes: [.posixPermissions: 0o600])
         }
-        guard sqlite3_open(fileURL.path, &db) == SQLITE_OK else {
+        guard sqlite3_open(onDisk ? fileURL.path : ":memory:", &db) == SQLITE_OK else {
             sqlite3_close(db)
             db = nil
             throw IndexError.cannotOpen
         }
         try execute("PRAGMA secure_delete = ON") // deleted note text must not linger in free pages
-        try? manager.setAttributes([.posixPermissions: 0o600], ofItemAtPath: fileURL.path)
+        if onDisk { try? manager.setAttributes([.posixPermissions: 0o600], ofItemAtPath: fileURL.path) }
         try execute("CREATE VIRTUAL TABLE IF NOT EXISTS notes USING fts5(id UNINDEXED, modified UNINDEXED, title, text, tokenize = 'porter unicode61')")
         try execute("CREATE TABLE IF NOT EXISTS stats (key TEXT PRIMARY KEY, value REAL)")
     }

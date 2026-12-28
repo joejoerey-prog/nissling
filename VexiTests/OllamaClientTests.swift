@@ -63,7 +63,7 @@ final class OllamaClientTests {
             ChatMessage(role: .system, content: "be Nissling"),
             ChatMessage(role: .user, content: "hello"),
         ])
-        #expect((request.url?.absoluteString) == "http://localhost:11434/api/chat")
+        #expect((request.url?.absoluteString) == "http://127.0.0.1:11434/api/chat")
         #expect(request.httpMethod == "POST")
         #expect(request.timeoutInterval == 120)
         let httpBody1 = try #require(request.httpBody)
@@ -76,7 +76,7 @@ final class OllamaClientTests {
 
     @Test func testJSONRequestIsOneReplyInJSONFormat() throws {
         let request = try client.jsonRequest(model: "llama3.2:3b", messages: [ChatMessage(role: .user, content: "x")])
-        #expect((request.url?.absoluteString) == "http://localhost:11434/api/chat")
+        #expect((request.url?.absoluteString) == "http://127.0.0.1:11434/api/chat")
         let httpBody2 = try #require(request.httpBody)
         let body = try #require(JSONSerialization.jsonObject(with: httpBody2) as? [String: Any])
         #expect((body["stream"] as? Bool) == false)
@@ -231,7 +231,7 @@ final class OllamaClientTests {
         let messages = try #require(body["messages"] as? [[String: Any]])
         #expect(messages[0]["images"] == nil, "No images key on a message without a picture")
         #expect((messages[1]["images"] as? [String]) == ["AAAA"])
-        #expect((request.url?.host) == "localhost", "Pictures only ever go to local Ollama")
+        #expect((request.url?.host) == "127.0.0.1", "Pictures only ever go to local Ollama")
     }
 
     @Test func testPictureRequestUnloadsTheVisionModelAfterReply() throws {

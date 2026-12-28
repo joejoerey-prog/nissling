@@ -114,4 +114,24 @@ final class MemoryLogTests {
         let text = try String(contentsOf: logURL, encoding: .utf8)
         #expect((text.components(separatedBy: "# Nissling log").count - 1) == 1, "The heading is written once")
     }
+
+    @Test func testPlantedLinksAreNeverReadOrWritten() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "vexi-link-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let secret = folder.appending(path: "secret.txt")
+        try "- private line\n".write(to: secret, atomically: true, encoding: .utf8)
+        func planted(_ name: String) throws -> URL {
+            let link = folder.appending(path: name)
+            try FileManager.default.createSymbolicLink(at: link, withDestinationURL: secret)
+            return link
+        }
+        let log = MemoryLog(fileURL: try planted("Log.md"))
+        #expect(throws: PlantedLinkError.self) { try log.append(summary: "x", before: nil) }
+        #expect(log.entries().isEmpty)
+        let profile = ProfileStore(fileURL: try planted("Profile.md"), stateURL: folder.appending(path: "state.json"))
+        #expect(profile.promptText() == "")
+        #expect(throws: PlantedLinkError.self) { try profile.rebuild(with: []) }
+        #expect(try String(contentsOf: secret, encoding: .utf8) == "- private line\n")
+    }
 }

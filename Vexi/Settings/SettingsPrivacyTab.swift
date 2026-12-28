@@ -100,7 +100,7 @@ struct SettingsPrivacyTab: View {
                         model.isNoteFactsEnabled = false
                     }
                 }
-            Text("Nissling reads a copy of your notes into a private index on this Mac. It needs Full Disk Access and works with Notes closed. Note text never goes to the cloud.")
+            Text("Nissling reads a copy of your notes into a private index that stays in memory until you quit. It needs Full Disk Access and works with Notes closed. Note text never goes to the cloud.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
             LabeledContent("Full Disk Access") {

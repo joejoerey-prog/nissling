@@ -62,7 +62,7 @@ Nissling talks to the internet only in the cases below. Each one is off on a new
 
 | What | Where it goes | When |
 |---|---|---|
-| Local chat, memory learning, comments | `localhost:11434` (Ollama on your Mac) | Always local |
+| Local chat, memory learning, comments | `127.0.0.1:11434` (Ollama on your Mac) | Always local |
 | Cloud chat | `openrouter.ai` | Only after you turn it on (see below) |
 | Web lookups | `en.wikipedia.org`, `hacker-news.firebaseio.com`, `geocoding-api.open-meteo.com`, `api.open-meteo.com` | Only when "Look things up on the web" is on and you ask a direct question |
 | Weather bubble | `api.open-meteo.com` | Only when the weather switch is on. It checks on a timer. |

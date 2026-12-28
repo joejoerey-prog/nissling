@@ -1,5 +1,15 @@
 import Foundation
 
+// Someone who shares the memory folder can plant a link there that leads to a private file,
+// so Vexi's fixed files are never read or written through one.
+extension URL {
+    var isSymbolicLink: Bool {
+        (try? FileManager.default.attributesOfItem(atPath: path))?[.type] as? FileAttributeType == .typeSymbolicLink
+    }
+}
+
+struct PlantedLinkError: Error {}
+
 // Write-ahead log of changes Vexi makes to memory notes. Each entry is written before the
 // change, with the note's text as it was (`before`), so the newest change can be undone.
 // Vexi/Log.md is plain Markdown that the user can read and edit in Obsidian.
@@ -32,6 +42,7 @@ struct MemoryLog: Sendable {
     // replaces the original, so a crash never leaves a half-written log.
     func append(summary: String, before: String?) throws {
         let fileManager = FileManager.default
+        if fileURL.isSymbolicLink { throw PlantedLinkError() }
         try fileManager.createDirectory(at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
         var text: String
         if fileManager.fileExists(atPath: fileURL.path) {
@@ -52,7 +63,7 @@ struct MemoryLog: Sendable {
 
     // Every entry the log understands, oldest first. A missing file gives no entries.
     func entries() -> [Entry] {
-        guard let text = try? String(contentsOf: fileURL, encoding: .utf8) else { return [] }
+        guard !fileURL.isSymbolicLink, let text = try? String(contentsOf: fileURL, encoding: .utf8) else { return [] }
         let lines = text.components(separatedBy: "\n")
         var result: [Entry] = []
         var index = 0

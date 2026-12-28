@@ -65,6 +65,7 @@ struct ProfileStore: Sendable {
     // MARK: Public
 
     func rebuild(with generated: [ProfileLine]) throws {
+        if fileURL.isSymbolicLink { throw PlantedLinkError() }
         let before = readFile()
         let state = readState()
         let current = Self.bullets(in: before ?? "")
@@ -122,6 +123,7 @@ struct ProfileStore: Sendable {
     }
 
     func restore(_ text: String) throws {
+        if fileURL.isSymbolicLink { throw PlantedLinkError() }
         let before = readFile()
         let kept = Set(readState()?.generatedHashes ?? [])
         let now = Set(Self.bullets(in: text).map { Self.hash($0.text) })
@@ -135,6 +137,7 @@ struct ProfileStore: Sendable {
 
     // With a limit, only the first bytes are read (a cut multi-byte character is dropped).
     private func readFile(limit: Int? = nil) -> String? {
+        if fileURL.isSymbolicLink { return nil }
         guard let limit else { return try? String(contentsOf: fileURL, encoding: .utf8) }
         guard let handle = try? FileHandle(forReadingFrom: fileURL) else { return nil }
         defer { try? handle.close() }

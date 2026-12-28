@@ -22,6 +22,8 @@ final class NotesAssistantTests {
 
     private final class Counter: @unchecked Sendable {
         var reads = 0
+        var failWith: AppleNotesError?
+        var readsNothing = false
         var prompts: [[ChatMessage]] = []
         var relatedPrompts: [[ChatMessage]] = []
     }
@@ -32,8 +34,8 @@ final class NotesAssistantTests {
         var error: AppleNotesError?
         func readNotes() throws -> AppleNotesResult {
             counter.reads += 1
-            if let error { throw error }
-            return result
+            if let error = counter.failWith ?? error { throw error }
+            return counter.readsNothing ? AppleNotesResult() : result
         }
     }
 
@@ -229,8 +231,9 @@ final class NotesAssistantTests {
                       (.missing, .missing), (.unreadable("x"), .unreadable)])
     func testFailedRefreshStillAnswersFromTheOldCopy(error: AppleNotesError, failure: NotesLines.Failure) async throws {
         let counter = Counter()
-        _ = await (try assistant(counter)).handle("/notes boiler", cloudInUse: false)
-        let failing = try assistant(Counter(), error: error)
+        let failing = try assistant(counter)
+        _ = await failing.handle("/notes boiler", cloudInUse: false)
+        counter.failWith = error
         let outcome = await failing.handle("/notes boiler", cloudInUse: false)
         #expect(outcome.lines.count == 2, "\(error)")
         #expect(outcome.lines[0] == NotesLines.refreshFailed(failure, usingOld: true))
@@ -240,10 +243,14 @@ final class NotesAssistantTests {
 
     @Test func testFailedRefreshKeepsTheLastIndexAndSaysSo() async throws {
         let counter = Counter()
-        _ = await (try assistant(counter)).handle("/notes boiler", cloudInUse: false)
+        let notes = try assistant(counter)
+        _ = await notes.handle("/notes boiler", cloudInUse: false)
+        counter.failWith = .noAccess
+        _ = await notes.handle("/notes boiler", cloudInUse: false)
         let lines = Set([NotesLines.Failure.noAccess, .formatChanged, .missing].map { NotesLines.refreshFailed($0, usingOld: true) })
         #expect(lines.count == 3, "Distinct lines")
-        #expect(try AppleNotesIndex(fileURL: indexFile).counts.indexed == 2, "The index was not wiped")
+        #expect(await notes.readIndex { $0.counts.indexed } == 2, "The index was not wiped")
+        #expect(!FileManager.default.fileExists(atPath: indexFile.path), "No copy of the notes on disk")
     }
 
     @Test func testFailedRefreshWithEmptyIndexStopsThere() async throws {
@@ -255,8 +262,11 @@ final class NotesAssistantTests {
     }
 
     @Test func testReadingNothingKeepsTheOldIndex() async throws {
-        _ = await (try assistant(Counter())).handle("/notes boiler", cloudInUse: false)
-        let outcome = await (try assistant(Counter(), result: AppleNotesResult())).handle("/notes boiler", cloudInUse: false)
+        let counter = Counter()
+        let notes = try assistant(counter)
+        _ = await notes.handle("/notes boiler", cloudInUse: false)
+        counter.readsNothing = true
+        let outcome = await notes.handle("/notes boiler", cloudInUse: false)
         #expect(outcome.lines.first == NotesLines.refreshFailed(.empty, usingOld: true))
         #expect(outcome.links.count == 1)
     }

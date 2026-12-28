@@ -34,30 +34,35 @@ final class NotesAssistant {
         self.answerTimeout = answerTimeout
     }
 
-    // The index file is opened on the first question, never while the switch is off. The chat and
+    // The index is built on the first question, never while the switch is off. The chat and
     // Settings both use it, so each whole read, refresh or delete takes the lock.
     private final class IndexHolder: @unchecked Sendable {
         private let url: URL
         private let lock = NSLock()
         private var index: AppleNotesIndex?
 
-        init(url: URL) { self.url = url }
+        // Versions up to 0.9.0 build 9 left a plain copy of the notes at `url`: remove it.
+        init(url: URL) {
+            self.url = url
+            removeOldFile()
+        }
+
+        private func removeOldFile() {
+            for suffix in ["", "-wal", "-shm"] { try? FileManager.default.removeItem(atPath: url.path + suffix) }
+        }
 
         // Removes the index, opened or not, without opening it.
         func delete() {
             lock.withLock {
-                if let index {
-                    index.deleteAll()
-                } else {
-                    for suffix in ["", "-wal", "-shm"] { try? FileManager.default.removeItem(atPath: url.path + suffix) }
-                }
+                index?.deleteAll()
+                removeOldFile()
             }
         }
 
         func use<T>(_ body: (AppleNotesIndex) throws -> T) throws -> T {
             try lock.withLock {
                 if let index { return try body(index) }
-                let made = try AppleNotesIndex(fileURL: url)
+                let made = try AppleNotesIndex(fileURL: AppleNotesIndex.inMemory)
                 index = made
                 return try body(made)
             }

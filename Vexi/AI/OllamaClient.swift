@@ -1,9 +1,10 @@
 import Foundation
 
-// Talks to the Ollama app's local HTTP API. Requests go only to localhost; message
+// Talks to the Ollama app's local HTTP API. Requests go only to this Mac (127.0.0.1, so a
+// program listening on the other "localhost" address, ::1, gets nothing); message
 // content is never logged.
 struct OllamaClient: ModelClient {
-    static let defaultBaseURL = URL(string: "http://localhost:11434")!
+    static let defaultBaseURL = URL(string: "http://127.0.0.1:11434")!
     // Without num_ctx Ollama uses a 2048/4096 window and silently cuts long prompts; Vexi's prompt budget needs about 16k.
     static let chatContextSize = 16_384
 
@@ -16,7 +17,7 @@ struct OllamaClient: ModelClient {
     init(baseURL: URL = Self.defaultBaseURL, session: URLSession? = nil, replyTimeout: TimeInterval = 120) {
         self.baseURL = baseURL
         // A 3xx from a refused redirect is not 2xx, so check() already reports it as badResponse.
-        self.session = session ?? RestrictedSession.make(allowedHosts: [baseURL.host ?? "localhost"])
+        self.session = session ?? RestrictedSession.make(allowedHosts: [baseURL.host ?? "127.0.0.1"])
         self.replyTimeout = replyTimeout
     }
 

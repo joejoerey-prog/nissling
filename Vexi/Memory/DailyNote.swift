@@ -97,8 +97,8 @@ enum DailyNote {
         guard let vaultRoot else { return .noVault }
         let file = fileURL(for: day, vaultRoot: vaultRoot, calendar: calendar)
         if FileManager.default.fileExists(atPath: file.path) { return .exists }
-        let inbox = (try? String(contentsOf: AppFolder.url(in: vaultRoot)
-            .appending(path: "Inbox.md"), encoding: .utf8)) ?? ""
+        let inboxURL = AppFolder.url(in: vaultRoot).appending(path: "Inbox.md")
+        let inbox = inboxURL.isSymbolicLink ? "" : (try? String(contentsOf: inboxURL, encoding: .utf8)) ?? ""
         let body = text(day: day, events: events, noteLines: inboxLines(inbox, on: day, calendar: calendar),
                         calendar: calendar)
         do {

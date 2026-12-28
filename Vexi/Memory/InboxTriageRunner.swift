@@ -20,7 +20,7 @@ enum InboxTriageRunner {
         let folder = AppFolder.url(in: vaultRoot)
         let inboxURL = folder.appending(path: "Inbox.md")
         let notesFolder = folder.appending(path: "Notes", directoryHint: .isDirectory)
-        guard let inbox = try? String(contentsOf: inboxURL, encoding: .utf8) else { return result }
+        guard !inboxURL.isSymbolicLink, let inbox = try? String(contentsOf: inboxURL, encoding: .utf8) else { return result }
         result.didRun = true
         // Check up front so no reminder or note is made that could not then be marked (that would repeat next run).
         guard FileManager.default.isWritableFile(atPath: inboxURL.path),
@@ -60,6 +60,7 @@ enum InboxTriageRunner {
         // by an edit above is still marked in the right place. An edited or removed line stays pending.
         let original = inbox.components(separatedBy: "\n")
         do {
+            if inboxURL.isSymbolicLink { throw PlantedLinkError() }
             let fresh = try String(contentsOf: inboxURL, encoding: .utf8)
             let freshLines = fresh.components(separatedBy: "\n")
             var safe = Set<Int>()

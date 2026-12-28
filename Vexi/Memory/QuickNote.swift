@@ -41,6 +41,7 @@ enum QuickNote {
 
         let folder = AppFolder.url(in: vaultRoot)
         let file = folder.appending(path: "Inbox.md")
+        if file.isSymbolicLink { return .failed }
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             if !FileManager.default.fileExists(atPath: file.path) {
