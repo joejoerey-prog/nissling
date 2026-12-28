@@ -15,7 +15,7 @@ enum CalendarQuery {
     }
 
     static let calendarWords: Set<String> = [
-        "calendar", "calendars", "meeting", "meetings", "appointment", "appointments", "schedule", "agenda", "events",
+        "calendar", "calendars", "meeting", "meetings", "appointment", "appointments", "schedule", "agenda", "events", "diary",
     ]
     static let vaguePhrases = [
         "what's next", "whats next", "what is next", "what have i got",
@@ -216,7 +216,12 @@ enum CalendarMailLines {
     }
 
     static func eventLine(_ item: CalendarItem, now: Date, calendar: Calendar = .current) -> String {
-        let day = dayName(item.start, now: now, calendar: calendar)
+        var day = dayName(item.start, now: now, calendar: calendar)
+        // A long all-day event also names its last day; a midnight end belongs to the day before.
+        let last = max(item.start, item.end.addingTimeInterval(-1))
+        if item.isAllDay, !calendar.isDate(item.start, inSameDayAs: last) {
+            day += " to \(dayName(last, now: now, calendar: calendar))"
+        }
         let when = item.isAllDay ? "\(day), all day"
             : "\(day), \(ReminderParser.clock(item.start, calendar: calendar))–\(ReminderParser.clock(item.end, calendar: calendar))"
         let name = safe(item.calendarName)

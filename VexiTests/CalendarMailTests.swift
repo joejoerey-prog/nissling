@@ -128,6 +128,20 @@ final class CalendarMailTests {
         #expect(MailItem.splitSender("sam@example.com").name == "sam@example.com")
     }
 
+    @Test func testDiaryMeansTheCalendar() {
+        let request = CalendarQuery.parse("whats in my diary for tomorrow")
+        #expect(request?.span == .tomorrow)
+        #expect(request?.explicit == true)
+        #expect(CalendarQuery.parse("I should keep a diary") == nil)
+    }
+
+    @Test func testLongAllDayEventShowsItsLastDay() {
+        let trip = CalendarItem(title: "Trip", start: date(19, 0, 0), end: date(24, 23, 59), isAllDay: true, calendarName: "")
+        #expect(CalendarMailLines.eventLine(trip, now: now, calendar: calendar) == "Mon 19 Oct to Tomorrow, all day: Trip")
+        let oneDay = CalendarItem(title: "Off", start: date(24, 0, 0), end: date(25, 0, 0), isAllDay: true, calendarName: "")
+        #expect(CalendarMailLines.eventLine(oneDay, now: now, calendar: calendar) == "Tomorrow, all day: Off")
+    }
+
     // MARK: Secret filter
 
     @Test func testSecretTitlesAreHidden() {
