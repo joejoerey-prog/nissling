@@ -149,6 +149,12 @@ final class OllamaClientTests {
         #expect(models == ["llama3.2:latest", "qwen3:8b"])
     }
 
+    @Test func testCloudHostedModelsAreNotListed() async throws {
+        respond(status: 200, body: #"{"models":[{"name":"qwen3:8b"},{"name":"a","remote_host":"https://ollama.com"},{"name":"b","remote_model":"b"},{"name":"gpt-oss:120b-cloud"},{"name":"kimi:cloud"}]}"#)
+        let models = try await client.installedModels()
+        #expect(models == ["qwen3:8b"])
+    }
+
     @Test func testStreamReplyJoinsPiecesUntilDone() async throws {
         respond(status: 200, body: """
         {"message":{"role":"assistant","content":"Oh, "},"done":false}

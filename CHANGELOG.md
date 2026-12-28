@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Diary answers and reminders are no longer sent to a cloud model.
+- Ollama models that run in Ollama's cloud are no longer offered as local models.
 
 ## 0.9.0 (beta)
 

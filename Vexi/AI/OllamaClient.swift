@@ -128,13 +128,22 @@ struct OllamaClient: ModelClient {
 
     static func parseModelList(_ data: Data) throws -> [String] {
         struct Tags: Decodable {
-            struct Model: Decodable { let name: String }
+            struct Model: Decodable {
+                let name: String
+                let remote_host: String?
+                let remote_model: String?
+                // Ollama forwards these to its cloud service, so they are not local.
+                var isRemote: Bool {
+                    remote_host?.isEmpty == false || remote_model?.isEmpty == false
+                        || name.hasSuffix("-cloud") || name.hasSuffix(":cloud")
+                }
+            }
             let models: [Model]
         }
         guard let tags = try? JSONDecoder().decode(Tags.self, from: data) else {
             throw ModelClientError.invalidReply
         }
-        return tags.models.map(\.name).sorted()
+        return tags.models.filter { !$0.isRemote }.map(\.name).sorted()
     }
 
     struct ChatChunk: Equatable {
