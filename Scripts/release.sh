@@ -19,7 +19,7 @@ echo "==> Building Nissling (Release, ad-hoc, build $BUILD)"
 xcodebuild -project "$WORK/src/Vexi.xcodeproj" -scheme Vexi -configuration Release \
   -destination 'platform=macOS,arch=arm64' -derivedDataPath "$WORK/dd" \
   CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= \
-  CURRENT_PROJECT_VERSION="$BUILD" -quiet build
+  CURRENT_PROJECT_VERSION="$BUILD" CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO -quiet build
 APP="$WORK/dd/Build/Products/Release/Nissling.app"
 VERSION=$(defaults read "$APP/Contents/Info" CFBundleShortVersionString)
 
@@ -28,6 +28,9 @@ codesign --verify --strict --deep "$APP"
 SIGNATURE=$(codesign -dv "$APP" 2>&1)
 print -r -- "$SIGNATURE" | grep -q "Signature=adhoc" || { echo "Not ad-hoc signed."; exit 1; }
 print -r -- "$SIGNATURE" | grep -q "TeamIdentifier=not set" || { echo "An Apple team is in the signature."; exit 1; }
+print -r -- "$SIGNATURE" | grep -q "flags=.*runtime" || { echo "The hardened runtime is off."; exit 1; }
+ENTITLEMENTS=$(codesign -d --entitlements - "$APP" 2>/dev/null)
+[[ -n "$ENTITLEMENTS" && "$ENTITLEMENTS" != *get-task-allow* ]] || { echo "Entitlements are missing or allow debugging."; exit 1; }
 
 echo "==> Checking for personal strings"
 # Allowed: the bundle ID (kept by decision), the public repository link, and the fake test home.
