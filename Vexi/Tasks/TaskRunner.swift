@@ -1,6 +1,51 @@
+import CryptoKit
 import Darwin
 import Foundation
 import Observation
+
+// The fingerprints of the scripts the user has approved, so a new or changed one is asked about.
+// shortcut: files a script calls aren't covered, and a program that deletes and re-creates the
+// Keychain item could forge it; sign with a Developer ID and use an app-bound keychain to close that.
+struct ScriptApprovals {
+    static let keychainService = "com.joerey.vexi.scripts"
+
+    let store: any SecretStore
+
+    private func all() -> [String: String] {
+        store.read().flatMap { try? JSONDecoder().decode([String: String].self, from: Data($0.utf8)) } ?? [:]
+    }
+
+    func approved(_ url: URL) -> String? { all()[url.path] }
+
+    func approve(_ url: URL, _ fingerprint: String) {
+        var entries = all()
+        entries[url.path] = fingerprint
+        if let data = try? JSONEncoder().encode(entries) { store.save(String(decoding: data, as: UTF8.self)) }
+    }
+
+    // SHA-256 of a file, or of every file in a .workflow folder. nil if it can't all be read,
+    // or if the folder holds a link (which could point at anything).
+    static func fingerprint(_ url: URL) -> String? {
+        func hash(_ data: Data) -> String { SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined() }
+        let files = FileManager.default
+        var isDirectory: ObjCBool = false
+        guard files.fileExists(atPath: url.path, isDirectory: &isDirectory) else { return nil }
+        guard isDirectory.boolValue else { return (try? Data(contentsOf: url)).map(hash) }
+        guard let paths = try? files.subpathsOfDirectory(atPath: url.path) else { return nil }
+        var manifest = ""
+        for path in paths.sorted() {
+            let child = url.appendingPathComponent(path)
+            switch (try? files.attributesOfItem(atPath: child.path))?[.type] as? FileAttributeType {
+            case .typeDirectory: manifest += path + "\0\n"
+            case .typeRegular:
+                guard let data = try? Data(contentsOf: child) else { return nil }
+                manifest += path + "\0" + hash(data) + "\n"
+            default: return nil
+            }
+        }
+        return hash(Data(manifest.utf8))
+    }
+}
 
 // Milestone 11c: runs the user's own scripts. Each one is launched with posix_spawn as the
 // leader of its own process group, so Stop and the timeout can end the script AND anything it
@@ -24,7 +69,7 @@ final class TaskRunner {
         case couldNotStart(String)
     }
 
-    enum StartRefusal: Error, Equatable { case tooMany, alreadyRunning }
+    enum StartRefusal: Error, Equatable { case tooMany, alreadyRunning, notApproved }
 
     struct TaskRun: Identifiable, Equatable {
         let id: UUID
@@ -58,6 +103,9 @@ final class TaskRunner {
     private let timeoutSeconds: @MainActor () -> TimeInterval
     private let killGrace: TimeInterval
     private let home: URL
+    private let approvals: ScriptApprovals
+    // Asks the user about a new (false) or changed (true) script. Refuses unless one is supplied.
+    private let confirm: @MainActor (TaskItem, Bool) -> Bool
     private var groups: [UUID: pid_t] = [:]
     private var endReasons: [UUID: Status] = [:]
     private var watchers: [UUID: [Task<Void, Never>]] = [:]
@@ -65,15 +113,21 @@ final class TaskRunner {
     // The timeout is read at each start (the UI passes the preference). Tests pass a short one.
     init(timeoutSeconds: @escaping @MainActor () -> TimeInterval = { 300 },
          killGrace: TimeInterval = 3,
-         home: URL = FileManager.default.homeDirectoryForCurrentUser) {
+         home: URL = FileManager.default.homeDirectoryForCurrentUser,
+         approvals: ScriptApprovals = ScriptApprovals(store: InMemorySecretStore()),
+         confirm: @escaping @MainActor (TaskItem, Bool) -> Bool = { _, _ in false }) {
         self.timeoutSeconds = timeoutSeconds
         self.killGrace = killGrace
         self.home = home
+        self.approvals = approvals
+        self.confirm = confirm
     }
 
     // A launch that fails (missing file, no permission) still returns .success: the run is in
     // `runs` as .couldNotStart and onFinish has been called.
     func start(_ item: TaskItem, argument: String?) -> Result<TaskRun.ID, StartRefusal> {
+        // Before the running checks: the question can stay open while something else starts.
+        guard isApproved(item) else { return .failure(.notApproved) }
         if runs.filter(\.isRunning).count >= Self.maxRunning { return .failure(.tooMany) }
         if runs.contains(where: { $0.isRunning && $0.taskName == item.name }) { return .failure(.alreadyRunning) }
         var run = TaskRun(id: UUID(), taskName: item.name, argument: argument, startTime: Date())
@@ -95,6 +149,18 @@ final class TaskRunner {
             self?.signal(id, reason: .timedOut)
         }]
         return .success(id)
+    }
+
+    private func isApproved(_ item: TaskItem) -> Bool {
+        // An unreadable or missing file is left to the launch, which reports "couldn't start".
+        guard FileManager.default.fileExists(atPath: item.url.path) else { return true }
+        guard let fingerprint = ScriptApprovals.fingerprint(item.url) else { return false }
+        let known = approvals.approved(item.url)
+        if known == fingerprint { return true }
+        // Checked again after the answer, in case it changed while the question was open.
+        guard confirm(item, known != nil), ScriptApprovals.fingerprint(item.url) == fingerprint else { return false }
+        approvals.approve(item.url, fingerprint)
+        return true
     }
 
     // A polite stop, then a forced one after 3 seconds.

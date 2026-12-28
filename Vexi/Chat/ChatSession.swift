@@ -398,7 +398,11 @@ final class ChatSession {
             taskRows[index].state = .refused(TaskLines.gone)
             return
         }
-        switch tasks.start(item, argument: row.argument) {
+        let result = tasks.start(item, argument: row.argument)
+        // The approval question can stay open while the chat is cleared.
+        guard let index = taskRows.firstIndex(where: { $0.id == row.id }) else { return }
+        switch result {
+        case .failure(.notApproved): taskRows[index].state = .cancelled
         case .success(let id): taskRows[index].state = .started(id)
         case .failure(.tooMany): taskRows[index].state = .refused(TaskLines.tooMany)
         case .failure(.alreadyRunning): taskRows[index].state = .refused(TaskLines.alreadyRunning(row.name))

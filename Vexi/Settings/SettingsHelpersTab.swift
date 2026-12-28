@@ -208,7 +208,7 @@ struct SettingsHelpersTab: View {
                     .accessibilityIdentifier("VexiTasksRun")
                 }
             }
-            Text("Only files you put in this folder can run. Nissling never writes there.")
+            Text("Only files in this folder can run, and Nissling asks before it runs a new or changed one. Nissling never writes there.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
             Text("Scripts start with a basic PATH (/usr/bin, /bin, /usr/sbin, /sbin, Homebrew); set your own if you need more.")

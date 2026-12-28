@@ -132,10 +132,57 @@ final class TaskTests {
         return try #require(try? runner.start(item, argument: argument).get())
     }
 
+    // MARK: - Approval
+
+    @MainActor
+    @Test func testNewOrChangedScriptNeedsApproval() async throws {
+        try script("a.sh", "#!/bin/sh\necho one\n")
+        var asked: [Bool] = []
+        var answer = false
+        let runner = TaskRunner(home: folder, confirm: { _, changed in asked.append(changed); return answer })
+        let item = TaskItem(name: "a", url: folder.appendingPathComponent("a.sh"), kind: .executable)
+        #expect(runner.start(item, argument: nil) == .failure(.notApproved))
+        #expect(runner.runs.isEmpty)
+        answer = true
+        _ = try await finish(runner, try runner.start(item, argument: nil).get())
+        _ = try await finish(runner, try runner.start(item, argument: nil).get())
+        #expect(asked == [false, false], "An approved, unchanged script is not asked about again")
+        try script("a.sh", "#!/bin/sh\necho two\n")
+        answer = false
+        #expect(runner.start(item, argument: nil) == .failure(.notApproved))
+        #expect(asked == [false, false, true])
+    }
+
+    @MainActor
+    @Test func testScriptSwappedWhileAskingDoesNotRun() throws {
+        try script("a.sh", "#!/bin/sh\necho one\n")
+        let target = folder.appendingPathComponent("a.sh")
+        let runner = TaskRunner(home: folder, confirm: { _, _ in
+            try? "#!/bin/sh\necho swapped\n".write(to: target, atomically: false, encoding: .utf8)
+            return true
+        })
+        let item = TaskItem(name: "a", url: target, kind: .executable)
+        #expect(runner.start(item, argument: nil) == .failure(.notApproved))
+        #expect(runner.runs.isEmpty)
+    }
+
+    @Test func testWorkflowFingerprintCoversItsContents() throws {
+        let bundle = folder.appendingPathComponent("w.workflow/Contents")
+        try FileManager.default.createDirectory(at: bundle, withIntermediateDirectories: true)
+        let file = bundle.appendingPathComponent("document.wflow")
+        try "one".write(to: file, atomically: true, encoding: .utf8)
+        let first = ScriptApprovals.fingerprint(bundle.deletingLastPathComponent())
+        try "two".write(to: file, atomically: true, encoding: .utf8)
+        #expect(first != nil)
+        #expect(ScriptApprovals.fingerprint(bundle.deletingLastPathComponent()) != first)
+        try FileManager.default.createSymbolicLink(at: bundle.appendingPathComponent("link"), withDestinationURL: folder)
+        #expect(ScriptApprovals.fingerprint(bundle.deletingLastPathComponent()) == nil, "A link can point at anything")
+    }
+
     @MainActor
     @Test func testSuccessWithOutput() async throws {
         try script("ok.sh", "#!/bin/sh\necho \"hi $1\"\npwd\n")
-        let runner = TaskRunner(home: folder)
+        let runner = TaskRunner(home: folder, confirm: { _, _ in true })
         var finished = 0
         runner.onFinish = { _ in finished += 1 }
         var notes: [String] = []
@@ -154,7 +201,7 @@ final class TaskTests {
     @MainActor
     @Test func testFailureKeepsStderrTail() async throws {
         try script("fail.sh", "#!/bin/sh\necho out\nfor i in 1 2 3 4 5 6 7 8 9 10 11 12; do echo \"e$i\" >&2; done\nexit 3\n")
-        let runner = TaskRunner(home: folder)
+        let runner = TaskRunner(home: folder, confirm: { _, _ in true })
         let run = try await finish(runner, try started(runner, "fail.sh"))
         #expect(run.status == .failed(exitCode: 3))
         #expect(run.stderrTail.split(separator: "\n").count == 10)
@@ -165,7 +212,7 @@ final class TaskTests {
     @MainActor
     @Test func testOutputCappedTo64KB() async throws {
         try script("big.sh", "#!/bin/sh\nhead -c 200000 /dev/zero | tr '\\0' 'a'\necho END\n")
-        let runner = TaskRunner(home: folder)
+        let runner = TaskRunner(home: folder, confirm: { _, _ in true })
         let run = try await finish(runner, try started(runner, "big.sh"))
         #expect(run.outputData.count == TaskRunner.maxOutputBytes)
         #expect(run.totalBytes == 200_004)
@@ -174,7 +221,7 @@ final class TaskTests {
 
     @MainActor
     @Test func testCouldNotStart() async throws {
-        let runner = TaskRunner(home: folder)
+        let runner = TaskRunner(home: folder, confirm: { _, _ in true })
         let item = TaskItem(name: "ghost", url: folder.appendingPathComponent("ghost.sh"), kind: .executable)
         let id = try #require(try? runner.start(item, argument: nil).get())
         guard case .couldNotStart = try #require(runner.run(id)).status else { Issue.record("expected couldNotStart"); return }
@@ -185,7 +232,7 @@ final class TaskTests {
     @Test func testTimeoutKillsTheWholeGroup() async throws {
         let pidFile = folder.appendingPathComponent("child.pid")
         try script("slow.sh", "#!/bin/sh\nsleep 30 &\necho $! > '\(pidFile.path)'\nwait\n")
-        let runner = TaskRunner(timeoutSeconds: { 1 }, home: folder)
+        let runner = TaskRunner(timeoutSeconds: { 1 }, home: folder, confirm: { _, _ in true })
         let run = try await finish(runner, try started(runner, "slow.sh"))
         #expect(run.status == .timedOut)
         let childPid = try #require(Int32(try String(contentsOf: pidFile, encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines)))
@@ -201,7 +248,7 @@ final class TaskTests {
     @MainActor
     @Test func testStopForcesAScriptThatIgnoresTerm() async throws {
         try script("stubborn.sh", "#!/bin/sh\ntrap '' TERM\nwhile true; do sleep 1; done\n")
-        let runner = TaskRunner(killGrace: 0.5, home: folder)
+        let runner = TaskRunner(killGrace: 0.5, home: folder, confirm: { _, _ in true })
         let id = try started(runner, "stubborn.sh")
         try await Task.sleep(for: .milliseconds(300))
         runner.stop(id)
@@ -213,7 +260,7 @@ final class TaskTests {
     @Test func testStopKillsAChildThatIgnoresTermAfterLeaderExits() async throws {
         let pidFile = folder.appendingPathComponent("term-child.pid")
         try script("leader.sh", "#!/bin/sh\ntrap 'exit 0' TERM\nsh -c 'trap \"\" TERM; sleep 30' &\necho $! > '\(pidFile.path)'\nwait\n")
-        let runner = TaskRunner(killGrace: 0.5, home: folder)
+        let runner = TaskRunner(killGrace: 0.5, home: folder, confirm: { _, _ in true })
         let id = try started(runner, "leader.sh")
         try await Task.sleep(for: .milliseconds(500))
         let childPid = try #require(Int32(try String(contentsOf: pidFile, encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines)))
@@ -228,7 +275,7 @@ final class TaskTests {
     @MainActor
     @Test func testRefusalsAndRunLimit() async throws {
         for name in ["a.sh", "b.sh", "c.sh", "d.sh"] { try script(name, "#!/bin/sh\nsleep 30\n") }
-        let runner = TaskRunner(home: folder)
+        let runner = TaskRunner(home: folder, confirm: { _, _ in true })
         defer { runner.stopAll() }
         let first = try started(runner, "a.sh")
         let again = runner.start(TaskItem(name: "a.sh", url: folder.appendingPathComponent("a.sh"), kind: .executable), argument: nil)
@@ -244,7 +291,7 @@ final class TaskTests {
     @MainActor
     @Test func testOnlyTwentyRunsKept() async throws {
         try script("ok.sh", "#!/bin/sh\ntrue\n")
-        let runner = TaskRunner(home: folder)
+        let runner = TaskRunner(home: folder, confirm: { _, _ in true })
         for _ in 0..<22 { _ = try await finish(runner, try started(runner, "ok.sh")) }
         #expect(runner.runs.count == TaskRunner.maxRuns)
     }

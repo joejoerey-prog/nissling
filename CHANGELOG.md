@@ -5,6 +5,7 @@
 - Diary answers and reminders are no longer sent to a cloud model.
 - Ollama models that run in Ollama's cloud are no longer offered as local models.
 - The release app no longer allows other programs to debug it.
+- Nissling now asks you to approve a script before it first runs it, and again if the script changes.
 - Questions about your "diary", such as "What is in my diary tomorrow?", now read your calendar.
 - All-day events that last several days now show their first and last day.
 

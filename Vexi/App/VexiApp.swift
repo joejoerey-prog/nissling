@@ -156,7 +156,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let fakeTasks = testing && arguments.contains(TaskRunner.fakeLaunchArgument)
         let taskFolder = fakeTasks ? TaskRunner.fakeFolder() : TaskLibrary.folder()
         let taskItems: () -> [TaskItem] = { TaskLibrary.list(in: taskFolder) }
-        let tasks = TaskRunner(timeoutSeconds: { [weak preferences] in Double(preferences?.taskTimeoutMinutes ?? 5) * 60 })
+        let tasks = TaskRunner(
+            timeoutSeconds: { [weak preferences] in Double(preferences?.taskTimeoutMinutes ?? 5) * 60 },
+            approvals: ScriptApprovals(store: testing ? InMemorySecretStore()
+                : KeychainStore(service: ScriptApprovals.keychainService, account: "approved")),
+            // The made-up UI test scripts are approved without a question.
+            confirm: { item, changed in fakeTasks || Self.confirmScript(item, changed: changed) })
         self.tasks = tasks
         session.tasks = tasks
         session.taskItems = taskItems
@@ -567,6 +572,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         reminders.start()
         health.start()
+    }
+
+    // Cancel is first, so a stray Return never approves a script.
+    private static func confirmScript(_ item: TaskItem, changed: Bool) -> Bool {
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = changed ? "This script changed since you approved it" : "Run this script for the first time?"
+        alert.informativeText = "\(item.url.path)\n\nIt runs with Nissling's permissions. Approve it only if you know what it does."
+        alert.addButton(withTitle: "Cancel")
+        alert.addButton(withTitle: "Approve and Run")
+        alert.window.level = .modalPanel
+        NSApp.activate(ignoringOtherApps: true)
+        return alert.runModal() == .alertSecondButtonReturn
     }
 
     // One guide window at a time: the menu item brings an open one to the front.
