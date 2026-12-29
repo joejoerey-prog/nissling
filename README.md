@@ -1,5 +1,7 @@
 # Nissling
 
+<a href="https://macappindex.com/apps/nissling?ref=badge" target="_blank" title="Nissling on Mac App Index"><img src="https://macappindex.com/apps/nissling/badge.svg?theme=light&height=40" alt="Nissling on Mac App Index" width="160" height="40" /></a>
+
 A free, open-source desktop companion for Apple silicon Macs. Nissling is an animated character that you chat with through a local model, with optional screen-aware thought bubbles that you control.
 
 **Read this first:**
