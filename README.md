@@ -25,11 +25,21 @@ A free, open-source desktop companion for Apple silicon Macs. Nissling is an ani
 |---|---|
 | **Companion** | An animated character that wanders the desktop, reacts, talks and changes mood. |
 | **Chat** | Chats through local Ollama models. Many requests are fixed rules that never reach a model. Optional cloud chat through OpenRouter (off by default). |
-| **Memory** | Learns facts from chat and saves them as Markdown notes in your Obsidian vault. You can edit or delete any note. |
-| **Thought bubbles** | Optional comments about the front app and window title. Screen text only when you turn it on. |
-| **Lookups** | Optional weather, Wikipedia and Hacker News lookups from keyless public APIs (off by default). |
-| **Mail, calendar, Notes, Safari history** | Optional. Each one is off by default and needs its own macOS permission. |
-| **Listening** | Optional press-to-listen speech to text. |
+| **Memory** | After you choose a folder, such as your Obsidian vault, learns facts from chat and saves them as Markdown notes. You can edit or delete any note. |
+| **Notes to your folder** | `note: …` adds a line to `Inbox.md`. Optional: a daily note, inbox triage, "save this page", a short profile of you, a daily memory tidy and a daily question about what to keep. |
+| **Reminders and keep awake** | Ask in chat, for example "remind me at 3pm to call Sam" or "keep my Mac awake for 2 hours". |
+| **Files and apps** | Optional. Finds files and apps by name (`/search`), and opens one after you say yes. Shows programs and links in Finder instead of opening them. |
+| **Your scripts** | Optional. Runs scripts from its scripts folder (`/run` or the menu bar). It asks before it runs a new or changed script. A script runs with Nissling's permissions. |
+| **Thought bubbles** | Optional comments about the front app and window title. Screen text, or a local vision model, only when you turn it on. |
+| **Activity history** | Optional history of what you work on, which you can ask about in chat. Kept for 1, 7 or 30 days, with an optional archive as notes in your folder. |
+| **Summaries** | Ask it to summarise selected text, the open file or a mail. |
+| **Calendar** | Optional. Answers questions about your calendar. With a second switch, adds an event after you approve a draft. It never edits or deletes events. |
+| **Mail** | Optional. Answers questions about your inbox, and can ask Mail to fetch new mail. Optional morning triage can also save reply drafts, flag messages and add to-dos to `Inbox.md`. |
+| **Apple Notes and Safari history** | Optional. Ask about your notes (`/ask`) or the pages you visited. |
+| **Lookups** | Optional weather, Wikipedia and Hacker News lookups from keyless public APIs. |
+| **Mac health** | Optional alerts for high CPU, low disk space, low battery, memory pressure and heat. |
+| **Listening** | Optional press-to-listen speech to text, on your Mac. |
+| **Controls** | Apps, websites and window title words that it never watches, a permissions list, and settings export and import. |
 
 **Planned:** history recall for Chrome and other Chromium browsers (Brave, Arc, Edge, Vivaldi, Opera), with a switch for each browser, off by default. It is not built yet.
 
@@ -86,7 +96,7 @@ Known limit: if memory learning is still running when you switch to cloud chat, 
 | Screen text | Screen Recording, and Accessibility for the focused item |
 | Listening | Microphone and Speech Recognition |
 
-Nissling asks before it sends, deletes or creates anything.
+Nissling does not send mail. It asks before it adds a calendar event. Some features write without a question each time, after you turn them on: for example, memory notes, daily notes, and the drafts, flags and to-dos from mail triage. Reminders and `note:` lines are saved when you type them.
 
 ## Build from source
 
